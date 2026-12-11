@@ -46,12 +46,13 @@ def test_non_si_modifica_ne_si_cancella(admin_user):
 def test_admin_solo_lettura_e_solo_superuser(client, admin_user):
     ev = record(Action.ACCESS_DENIED, actor=admin_user)
     client.force_login(admin_user)
-    assert client.get("/admin/eduwisp_audit/auditevent/").status_code == 200
-    assert client.get(f"/admin/eduwisp_audit/auditevent/{ev.pk}/delete/").status_code == 403
-    assert client.get("/admin/eduwisp_audit/auditevent/add/").status_code == 403
+    assert client.get("/school/eduwisp_audit/auditevent/").status_code == 200
+    assert client.get(f"/school/eduwisp_audit/auditevent/{ev.pk}/delete/").status_code == 403
+    assert client.get("/school/eduwisp_audit/auditevent/add/").status_code == 403
+    # Chi non ha un ruolo di scuola non entra nell'amministrazione: viene rimandato al login.
     staff = get_user_model().objects.create_user("staff", password="x", is_staff=True)
     client.force_login(staff)
-    assert client.get("/admin/eduwisp_audit/auditevent/").status_code == 403
+    assert client.get("/school/eduwisp_audit/auditevent/").status_code == 302
 
 
 def test_evento_di_un_dispositivo():

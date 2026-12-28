@@ -2,6 +2,8 @@
 
 ## Non rilasciato / Unreleased
 
+- Azioni dell'SOS (ADR-0045): lancio, apertura, risposta o chiusura, cancellazione.
+
 - Azioni del registro per le segnalazioni (ADR-0043): nuova, apertura, cambio di stato o nota, cancellazione. / *Audit actions for reports.*
 
 - Creazione del repository (fase di progettazione). / *Repository created (design phase).*

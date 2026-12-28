@@ -2,6 +2,8 @@
 
 ## Non rilasciato / Unreleased
 
+- Azioni `authority_export` (estrazione di dati per le autorità) e `legal_hold` (blocco della cancellazione). / *Authority export and legal hold actions.*
+
 - Azioni dell'SOS (ADR-0045): lancio, apertura, risposta o chiusura, cancellazione.
 
 - Azioni del registro per le segnalazioni (ADR-0043): nuova, apertura, cambio di stato o nota, cancellazione. / *Audit actions for reports.*

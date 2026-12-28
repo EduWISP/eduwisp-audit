@@ -28,6 +28,8 @@ class Action(models.TextChoices):
     SOS_VIEW = "sos_view", "apertura di un SOS"
     SOS_UPDATE = "sos_update", "risposta o chiusura di un SOS"
     SOS_DELETE = "sos_delete", "cancellazione di un SOS scaduto"
+    AUTHORITY_EXPORT = "authority_export", "estrazione di dati per le autorità"
+    LEGAL_HOLD = "legal_hold", "blocco o sblocco della cancellazione per le autorità"
 
 
 class ReadOnlyQuerySet(models.QuerySet):

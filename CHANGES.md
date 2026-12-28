@@ -2,6 +2,8 @@
 
 ## Non rilasciato / Unreleased
 
+- Azioni del registro per le segnalazioni (ADR-0043): nuova, apertura, cambio di stato o nota, cancellazione. / *Audit actions for reports.*
+
 - Creazione del repository (fase di progettazione). / *Repository created (design phase).*
 - Licenza AGPL-3.0-or-later con termini aggiuntivi (sezione 7), publiccode.yml e controllo DCO. / *AGPL-3.0-or-later licence with additional terms, publiccode.yml and DCO check.*
 - Prototipo v0: registro delle operazioni in sola aggiunta (`AuditEvent`, `record()`), consultabile solo dagli amministratori di sistema; primo uso il «vedi come» (ADR-0018). / *v0 prototype: append-only audit log, superuser read-only admin; first used by "view as".*

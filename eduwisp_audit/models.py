@@ -24,6 +24,10 @@ class Action(models.TextChoices):
     REPORT_VIEW = "report_view", "apertura di una segnalazione"
     REPORT_UPDATE = "report_update", "cambio di stato o nota su una segnalazione"
     REPORT_DELETE = "report_delete", "cancellazione di una segnalazione scaduta"
+    SOS_CREATE = "sos_create", "SOS lanciato da uno studente"
+    SOS_VIEW = "sos_view", "apertura di un SOS"
+    SOS_UPDATE = "sos_update", "risposta o chiusura di un SOS"
+    SOS_DELETE = "sos_delete", "cancellazione di un SOS scaduto"
 
 
 class ReadOnlyQuerySet(models.QuerySet):

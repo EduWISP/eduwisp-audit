@@ -20,6 +20,10 @@ class Action(models.TextChoices):
     APP_UNLOCK_END = "app_unlock_end", "fine anticipata di uno sblocco"
     APP_REQUEST_DECISION = "app_request_decision", "decisione su una richiesta di app"
     APP_REQUEST_OPINION = "app_request_opinion", "parere della famiglia su una richiesta"
+    REPORT_CREATE = "report_create", "nuova segnalazione"
+    REPORT_VIEW = "report_view", "apertura di una segnalazione"
+    REPORT_UPDATE = "report_update", "cambio di stato o nota su una segnalazione"
+    REPORT_DELETE = "report_delete", "cancellazione di una segnalazione scaduta"
 
 
 class ReadOnlyQuerySet(models.QuerySet):

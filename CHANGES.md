@@ -2,6 +2,8 @@
 
 ## Non rilasciato / Unreleased
 
+- Voci della dashboard dei server: `dashboard_view` e `dashboard_action` al posto di `console_view` e `console_action`. Le voci già scritte restano come sono, perché il registro è a catena. / *Server dashboard entries renamed; past entries untouched (hash chain).*
+
 - Azioni della console dei server nel registro: apertura e azioni (ADR-0044, analisi dei rischi R9). / *Server console actions.*
 
 - `con_firma()`: gli eventi registrati durante un'azione firmata dal telefono riportano la firma (ADR-0047). / *Signed actions recorded in the audit log.*

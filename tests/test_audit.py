@@ -93,3 +93,13 @@ def test_evento_tolto_rompe_la_catena(admin_user):
         c.execute("DELETE FROM eduwisp_audit_auditevent WHERE id = %s", [b.pk])
     assert verifica_catena()[1] is not None
     assert a.hash
+
+
+def test_firma_dell_azione_nel_registro(admin_user):
+    from eduwisp_audit.log import con_firma
+
+    with con_firma({"firmata": True, "chiave": 7}):
+        ev = record(Action.VIEW_AS_START, actor=admin_user, role="x")
+    fuori = record(Action.VIEW_AS_START, actor=admin_user)
+    assert ev.details == {"role": "x", "firma": {"firmata": True, "chiave": 7}}
+    assert "firma" not in fuori.details

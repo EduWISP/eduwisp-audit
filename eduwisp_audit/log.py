@@ -2,7 +2,23 @@
 # Copyright (C) 2026 Michele Salerno e i contributori di EduWISP
 """Funzione da usare negli altri moduli per registrare un'operazione."""
 
+from contextlib import contextmanager
+from contextvars import ContextVar
+
 from .models import AuditEvent
+
+#: Firma dell'azione in corso (ADR-0047): la vista la imposta, ogni evento la riporta.
+firma_corrente = ContextVar("eduwisp_firma", default=None)
+
+
+@contextmanager
+def con_firma(dati):
+    """Usa: ``with con_firma(firma.verifica(request)): ...``"""
+    t = firma_corrente.set(dati)
+    try:
+        yield
+    finally:
+        firma_corrente.reset(t)
 
 
 def record(
@@ -22,5 +38,5 @@ def record(
         subject=subject,
         subject_label=subject.get_username() if subject else "",
         reason=reason,
-        details=details,
+        details={**details, "firma": firma_corrente.get()} if firma_corrente.get() else details,
     )

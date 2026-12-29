@@ -60,3 +60,36 @@ def test_evento_di_un_dispositivo():
         Action.FAMILY_ACCESS_CHOICE, actor=None, actor_label="dispositivo TAB-0001", granted=False
     )
     assert ev.actor is None and ev.actor_label == "dispositivo TAB-0001"
+
+
+def test_catena_integra_e_manomissione(admin_user):
+    from django.core.management import CommandError, call_command
+    from django.db import connection
+
+    from eduwisp_audit.models import INIZIO, verifica_catena
+
+    a = record(Action.VIEW_AS_START, actor=admin_user, role="teacher")
+    b = record(Action.VIEW_AS_START, actor=admin_user, role="guardian")
+    assert a.prev_hash == INIZIO and b.prev_hash == a.hash
+    assert verifica_catena() == (2, None)
+    call_command("verifica_registro")
+    # Chi scrive direttamente nel database rompe la catena, e si vede.
+    with connection.cursor() as c:
+        c.execute("UPDATE eduwisp_audit_auditevent SET reason = 'cambiato' WHERE id = %s", [a.pk])
+    assert verifica_catena() == (1, a.pk)
+    with pytest.raises(CommandError):
+        call_command("verifica_registro")
+
+
+def test_evento_tolto_rompe_la_catena(admin_user):
+    from django.db import connection
+
+    from eduwisp_audit.models import verifica_catena
+
+    a = record(Action.VIEW_AS_START, actor=admin_user)
+    b = record(Action.VIEW_AS_START, actor=admin_user)
+    record(Action.VIEW_AS_START, actor=admin_user)
+    with connection.cursor() as c:
+        c.execute("DELETE FROM eduwisp_audit_auditevent WHERE id = %s", [b.pk])
+    assert verifica_catena()[1] is not None
+    assert a.hash

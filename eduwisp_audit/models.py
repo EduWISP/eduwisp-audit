@@ -5,10 +5,37 @@
 Gli eventi non si modificano e non si cancellano dall'applicazione. Chi agisce, l'istituto e la
 persona coinvolta sono collegati e, in più, copiati come testo: l'evento resta leggibile anche
 se l'utente o l'istituto vengono cancellati (per esempio quando si ricrea la demo).
+
+Registro a catena (ADR-0047): ogni evento contiene l'impronta SHA-256 del precedente e del
+proprio contenuto. Togliere, cambiare o riordinare un evento rompe la catena.
 """
 
+import hashlib
+import json
+
 from django.conf import settings
-from django.db import models
+from django.db import connection, models, transaction
+from django.utils import timezone
+
+#: Impronta di partenza della catena.
+INIZIO = "0" * 64
+#: Numero arbitrario per il blocco consultivo di PostgreSQL che mette in fila le scritture.
+_BLOCCO = 470047
+
+
+def impronta(prev, ev) -> str:
+    """Impronta di un evento: solo campi di testo, che restano anche se l'utente si cancella."""
+    contenuto = {
+        "created_at": ev.created_at.isoformat(),
+        "action": ev.action,
+        "actor_label": ev.actor_label,
+        "organization_label": ev.organization_label,
+        "subject_label": ev.subject_label,
+        "reason": ev.reason,
+        "details": ev.details,
+    }
+    testo = json.dumps(contenuto, sort_keys=True, ensure_ascii=False, default=str)
+    return hashlib.sha256((prev + "|" + testo).encode()).hexdigest()
 
 
 class Action(models.TextChoices):
@@ -41,7 +68,7 @@ class ReadOnlyQuerySet(models.QuerySet):
 
 
 class AuditEvent(models.Model):
-    created_at = models.DateTimeField("quando", auto_now_add=True, db_index=True)
+    created_at = models.DateTimeField("quando", default=timezone.now, editable=False, db_index=True)
     action = models.CharField("operazione", max_length=40, choices=Action.choices)
     actor = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -71,6 +98,8 @@ class AuditEvent(models.Model):
     subject_label = models.CharField("persona coinvolta (testo)", max_length=150, blank=True)
     reason = models.TextField("motivo", blank=True)
     details = models.JSONField("dettagli", default=dict, blank=True)
+    prev_hash = models.CharField("impronta precedente", max_length=64, blank=True, editable=False)
+    hash = models.CharField("impronta", max_length=64, blank=True, editable=False, db_index=True)
 
     objects = ReadOnlyQuerySet.as_manager()
 
@@ -85,7 +114,33 @@ class AuditEvent(models.Model):
     def save(self, *args, **kwargs):
         if self.pk is not None:
             raise PermissionError("Il registro delle operazioni non si modifica.")
-        super().save(*args, **kwargs)
+        with transaction.atomic():
+            if connection.vendor == "postgresql":
+                with connection.cursor() as c:
+                    c.execute("SELECT pg_advisory_xact_lock(%s)", [_BLOCCO])
+            ultimo = AuditEvent.objects.order_by("-id").values_list("hash", flat=True).first()
+            # Il JSON si normalizza come lo rilegge il database, per un'impronta stabile.
+            self.details = json.loads(json.dumps(self.details or {}, default=str))
+            self.created_at = self.created_at or timezone.now()
+            self.prev_hash = ultimo or INIZIO
+            self.hash = impronta(self.prev_hash, self)
+            super().save(*args, **kwargs)
 
     def delete(self, *args, **kwargs):
         raise PermissionError("Il registro delle operazioni non si cancella.")
+
+
+def verifica_catena():
+    """Ripercorre il registro: restituisce (eventi controllati, primo id rotto o None)."""
+    prev = INIZIO
+    n = 0
+    for ev in AuditEvent.objects.order_by("id").iterator():
+        n += 1
+        if ev.prev_hash != prev or ev.hash != impronta(prev, ev):
+            return n, ev.pk
+        prev = ev.hash
+    return n, None
+
+
+def ultima_impronta() -> str:
+    return AuditEvent.objects.order_by("-id").values_list("hash", flat=True).first() or INIZIO

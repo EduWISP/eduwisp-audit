@@ -2,6 +2,8 @@
 
 ## Non rilasciato / Unreleased
 
+- Azioni della console dei server nel registro: apertura e azioni (ADR-0044, analisi dei rischi R9). / *Server console actions.*
+
 - `con_firma()`: gli eventi registrati durante un'azione firmata dal telefono riportano la firma (ADR-0047). / *Signed actions recorded in the audit log.*
 
 - Registro a catena (ADR-0047): ogni evento ha l'impronta SHA-256 del precedente; la migrazione la calcola sugli eventi esistenti. Comando `verifica_registro` da lanciare ogni giorno. / *Hash-chained audit log.*

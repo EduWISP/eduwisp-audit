@@ -57,6 +57,8 @@ class Action(models.TextChoices):
     SOS_DELETE = "sos_delete", "cancellazione di un SOS scaduto"
     AUTHORITY_EXPORT = "authority_export", "estrazione di dati per le autorità"
     LEGAL_HOLD = "legal_hold", "blocco o sblocco della cancellazione per le autorità"
+    CONSOLE_VIEW = "console_view", "apertura della console dei server"
+    CONSOLE_ACTION = "console_action", "azione dalla console dei server"
 
 
 class ReadOnlyQuerySet(models.QuerySet):

@@ -2,6 +2,8 @@
 
 ## Non rilasciato / Unreleased
 
+- `con_firma()`: gli eventi registrati durante un'azione firmata dal telefono riportano la firma (ADR-0047). / *Signed actions recorded in the audit log.*
+
 - Registro a catena (ADR-0047): ogni evento ha l'impronta SHA-256 del precedente; la migrazione la calcola sugli eventi esistenti. Comando `verifica_registro` da lanciare ogni giorno. / *Hash-chained audit log.*
 
 - Azioni `authority_export` (estrazione di dati per le autorità) e `legal_hold` (blocco della cancellazione). / *Authority export and legal hold actions.*
